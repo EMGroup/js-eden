@@ -355,7 +355,8 @@ See LICENSE.txt
 					lopts.find(".searchouter").remove();
 					var content = lopts.find(".project-content");
 					//content[0].removeChild(content[0].firstChild);
-					var newblock = $('<div class="jseden-project-cat">'+q+':</div>');
+					var newblock = $('<div class="jseden-project-cat"></div>');
+					newblock.text(q + ":");
 					var newres = $('<div id="jseden-custom-projects" class="jseden-dialog-plisting">');
 					content.html("");
 					content.prepend(newres);
