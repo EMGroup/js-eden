@@ -1,11 +1,10 @@
 import config from './config.js';
 
-import passgoogle from 'passport-google-oauth20';
+import GoogleStrategy from 'passport-google-oauth20';
 import FacebookStrategy from 'passport-facebook';
 import passlocal from 'passport-local';
 
 const LocalStrategy = passlocal.Strategy;
-const GoogleStrategy = passgoogle.Strategy;
 
 import bcrypt from 'bcrypt-nodejs';
 
