@@ -2,8 +2,8 @@
 <head>
 <title>Login</title>
 <link rel="stylesheet" type="text/css" href="http://jseden.dcs.warwick.ac.uk/latest-master/css/eden.css">
-<link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-<link rel="stylesheet" type="text/css" href="http://jseden.dcs.warwick.ac.uk/lib/bootstrap-social/bootstrap-social.css">
+<!-- <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"> -->
+<!-- <link rel="stylesheet" type="text/css" href="http://jseden.dcs.warwick.ac.uk/lib/bootstrap-social/bootstrap-social.css"> -->
 <link rel="stylesheet" type="text/css" href="http://jseden.dcs.warwick.ac.uk/latest-master/css/font-awesome.min.css">
 <style>
 .maintext {
@@ -91,9 +91,11 @@ input { width: 50%; }
 }
 
 </style>
-<script
-  src="/jquery/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<!-- <script
+  src="https://code.jquery.com/jquery-4.0.0.slim.min.js"
+  integrity="sha256-8DGpv13HIm+5iDNWw1XqxgFB4mj+yOKFNb+tHBZOowc="
+  crossorigin="anonymous"></script> -->
+<!-- <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script> -->
 
 <script>
    function openPopup(url) {
@@ -102,23 +104,26 @@ input { width: 50%; }
         newWindow.focus();
       }
     }
-    $(document).ready(function(){
-    	$(".localauthmethod").hide();
-    	$("#showLogin").click(function(){
-    		$(".loginLocal").show();
-    		$(".signUpLocal").hide();
-    		$(".oauthLoginButtons").hide();
-    	});
-    	$("#showSignup").click(function(){
-    		$(".signUpLocal").show();
-    		$(".loginLocal").hide();
-    		$(".oauthLoginButtons").hide();
-    	});
-    });
+    document.addEventListener("DOMContentLoaded",()=>{
+
+        for (let el of document.querySelectorAll('.localauthmethod')) el.style.display = 'none';
+
+        document.querySelector("#showLogin").addEventListener("click",()=>{
+            document.querySelector(".loginLocal").style.display = 'block';
+            document.querySelector(".signUpLocal").style.display = 'none';
+            document.querySelector(".signUpLocal").style.display = 'none';
+        });
+
+        document.querySelector("#showSignup").addEventListener("click",()=>{
+            document.querySelector(".loginLocal").style.display = 'none';
+            document.querySelector(".signUpLocal").style.display = 'block';
+            document.querySelector(".signUpLocal").style.display = 'none';
+        });
+    })
 
     function resetLoginPage(){
-   		$(".oauthLoginButtons").show();
-		$(".loginLocal,.signUpLocal").hide();
+        document.querySelector(".oauthLoginButtons").style.display = 'block';
+        for (let el of document.querySelectorAll('.loginLocal,.signUpLocal')) el.style.display = 'none';
     }
 </script>
 </head>
