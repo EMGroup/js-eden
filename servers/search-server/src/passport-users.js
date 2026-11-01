@@ -1,6 +1,6 @@
 import config from './config.js';
 
-import passgoogle from 'passport-google-oauth2';
+import passgoogle from 'passport-google-oauth20';
 import FacebookStrategy from 'passport-facebook';
 import passlocal from 'passport-local';
 

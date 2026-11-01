@@ -62,7 +62,7 @@ eden.root.symbols = {};
 
 //var doxy = require(config.JSEDENPATH + "js/doxycomments.js");
 
-var vstmtStr = "select projects.projectID as projectID,view_listedVersion.saveID as saveID,title,minimisedTitle,projectMetaData,ifnull(group_concat(tag, \" \"),\"\") as tags, view_listedVersion.date as date," +
+var vstmtStr = "select projects.projectID as projectID,view_listedVersion.saveID as saveID,title,minimisedTitle,projectMetaData,ifnull(group_concat(tag, ' '),'') as tags, view_listedVersion.date as date," +
  		" name as authorname from view_listedVersion, projects, oauthusers left join tags on projects.projectID = tags.projectID where " +
 		"projects.projectID = view_listedVersion.projectID and owner = oauthusers.userid";
 
@@ -319,7 +319,7 @@ var app = express();
   app.post("/updateprofile",ensureAuthenticated, function(req,res){
 	  logErrorTime("update Profile");
 	  var displayName = req.body.displayName;
-	  var stmt = db.prepare("UPDATE oauthusers SET name = ?, status = \"registered\" WHERE oauthstring = ?");
+	  var stmt = db.prepare("UPDATE oauthusers SET name = ?, status = 'registered' WHERE oauthstring = ?");
 	  stmt.run(req.body.displayName, req.user.oauthstring,function(err){
 		  if(err){
 				res.json({error: ERROR_SQL, description: "SQL Error", err:err});

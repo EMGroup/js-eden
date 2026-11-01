@@ -26,6 +26,68 @@ import * as passportUsers from './passport-users.js';
 var flash = require('connect-flash');
 const app = express();
 
+// 1. Create a bridge class that mimics the legacy sqlite3 API using node:sqlite
+class NodeSqliteBridge {
+    constructor(filename, mode, callback) {
+        try {
+            this.db = new DatabaseSync(filename);
+            if (typeof callback === 'function') process.nextTick(() => callback(null));
+        } catch (err) {
+            if (typeof callback === 'function') process.nextTick(() => callback(err));
+            else throw err;
+        }
+    }
+
+	serialize(callback) {
+        if (callback) callback();
+        return this;
+    }
+
+    run(sql, params, callback) {
+        if (typeof params === 'function') { callback = params; params = []; }
+        try {
+            const stmt = this.db.prepare(sql);
+            const res = stmt.run(Array.isArray(params) ? params : Object.values(params));
+            if (callback) {
+                process.nextTick(() => callback.call({ changes: res.changes, lastID: res.lastInsertRowid }, null));
+            }
+        } catch (err) {
+            if (callback) process.nextTick(() => callback(err));
+        }
+    }
+
+    all(sql, params, callback) {
+        if (typeof params === 'function') { callback = params; params = []; }
+        try {
+            const stmt = this.db.prepare(sql);
+            const rows = stmt.all(Array.isArray(params) ? params : Object.values(params));
+            if (callback) process.nextTick(() => callback(null, rows));
+        } catch (err) {
+            if (callback) process.nextTick(() => callback(err));
+        }
+    }
+
+    get(sql, params, callback) {
+        if (typeof params === 'function') { callback = params; params = []; }
+        try {
+            const stmt = this.db.prepare(sql);
+            const row = stmt.get(Array.isArray(params) ? params : Object.values(params));
+            if (callback) process.nextTick(() => callback(null, row));
+        } catch (err) {
+            if (callback) process.nextTick(() => callback(err));
+        }
+    }
+
+    close(callback) {
+        try {
+            this.db.close();
+            if (callback) process.nextTick(() => callback(null));
+        } catch (err) {
+            if (callback) process.nextTick(() => callback(err));
+        }
+    }
+}
+
 function logErrors(err,req,res,next){
 	console.error(new Date().toISOString().cyan + ": " + 'Internal server error'.red);
 	console.error(err.stack);
@@ -94,13 +156,19 @@ async function start(options = {}) {
 	const db = new Sequelize({
 		dialect: 'sqlite',
 		storage: dataconfig[env].filename,
-		logging: msg => {}
+		logging: msg => {},
+		dialectModule: {
+        Database: NodeSqliteBridge,
+        OPEN_READWRITE: 2,
+        OPEN_CREATE: 4,
+        OPEN_FULLMUTEX: 1
+    	}
 	});
 	app.db = db;
 	await createModels(db);
 	app.models = db.models;
 
-	const rawdb = new Database(dataconfig[env].filename);
+	const rawdb = new DatabaseSync(dataconfig[env].filename);
 	app.rawdb = rawdb;
 
 	app.setUser = user => {

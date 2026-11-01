@@ -159,7 +159,7 @@ async function runAddVersion(entry, listed, req, res, transaction){
 
 function getListQueryStr(targetTable){
 	return 'SELECT saveID, projectID, title, minimisedTitle, image, owner, ownername, publicVersion, parentProject, projectMetaData, tags, date, downloads,forks, myrating, avgStars FROM (SELECT saveID, projects.projectID, title, minimisedTitle, image, owner, name as ownername, date,' 
-		+ ' publicVersion, parentProject, projectMetaData,	projectratings.stars as myrating, projectStats.avgStars, downloads,forks, (" " || group_concat(tag, " ") || " " ) as tags FROM projects,oauthusers,' + targetTable + ' left outer join tags'
+		+ ' publicVersion, parentProject, projectMetaData,	projectratings.stars as myrating, projectStats.avgStars, downloads,forks, (\' \' || group_concat(tag, \' \') || \' \' ) as tags FROM projects,oauthusers,' + targetTable + ' left outer join tags'
 		+ ' on projects.projectID = tags.projectID LEFT OUTER JOIN projectstats ON projectstats.projectID = projects.projectID LEFT OUTER JOIN projectratings ON projectratings.projectID = projects.projectID AND projectratings.userID = @ratingsUser WHERE owner = oauthusers.userid AND '+targetTable+'.projectID = projects.projectID ';	
 }
 
@@ -227,7 +227,7 @@ async function getProjectIDFromSaveID(saveID) {
 async function getProjectMetaData(projectID, userID){
 	const row = await db.query(
 		'SELECT projects.projectID, title, minimisedTitle, image, owner, oauthusers.name as ownername, publicVersion, parentProject, projectMetaData, '
-		+ '(" " || group_concat(tag, " ") || " " ) as tags, stars as myrating '
+		+ '(\' \' || group_concat(tag, \' \') || \' \' ) as tags, stars as myrating '
 		+ 'FROM projects, oauthusers left outer join tags on projects.projectID = tags.projectID left outer join projectratings on '
 		+ 'projectratings.projectID = projects.projectID AND projectratings.userID = :userID WHERE owner = oauthusers.userid AND projects.projectID = :projectID',
 		{
