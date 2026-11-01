@@ -10,16 +10,9 @@ const GoogleStrategy = passgoogle.Strategy;
 import bcrypt from 'bcrypt-nodejs';
 
 import randomstring from 'randomstring';
-import nodemailer from 'nodemailer';
 
 var db;
 
-
-//create reusable transporter object using the default SMTP transport
-let transporter = nodemailer.createTransport({
-  host: config.MAILSMTP,
-  port: 587
-});
 
 export const Users = {};
 

@@ -1,17 +1,8 @@
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import express from 'express';
-import * as Sentry from '@sentry/node';
-import * as Tracing from '@sentry/tracing';
 import config from './config.js';
 import fs from 'fs';
-
-if (config.SENTRY) {
-	Sentry.init({
-		dsn: config.SENTRY,
-		tracesSampleRate: 1.0,
-	});
-}
 
 import passport from 'passport';
 import cookieParser from 'cookie-parser';
@@ -19,7 +10,8 @@ import bodyParser from 'body-parser';
 import session from 'express-session';
 import './eden';
 import { Sequelize } from 'sequelize';
-const sqlite3 = require("sqlite3");
+// const sqlite3 = require("sqlite3");
+const { DatabaseSync } = require("node:sqlite");
 
 require(config.JSEDENPATH + "js/lib/diff_match_patch.js");
 
@@ -42,10 +34,6 @@ function logErrors(err,req,res,next){
 }
 
 // configure Express
-if (config.SENTRY) {
-	app.use(Sentry.Handlers.requestHandler());
-	app.use(Sentry.Handlers.errorHandler());
-}
 app.set('views', __dirname + '/../views');
 app.set('view engine', 'ejs');
 app.use(cookieParser());
@@ -112,7 +100,7 @@ async function start(options = {}) {
 	await createModels(db);
 	app.models = db.models;
 
-	const rawdb = new sqlite3.Database(dataconfig[env].filename);
+	const rawdb = new Database(dataconfig[env].filename);
 	app.rawdb = rawdb;
 
 	app.setUser = user => {
