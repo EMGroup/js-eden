@@ -1368,8 +1368,6 @@ app.get('/user/details', function(req, res){
 //   will redirect the user back to this application at /auth/google/callback
 app.get('/auth/google', passport.authenticate('google', { scope: ['https://www.googleapis.com/auth/userinfo.email'] }));
 
-app.get('/auth/twitter', passport.authenticate('twitter'));
-
 app.get('/auth/facebook', passport.authenticate('facebook'));
 
 
@@ -1401,12 +1399,6 @@ app.get('/auth/google/callback',
     res.redirect(config.BASEURL);
   });
 
-app.get('/auth/twitter/callback', 
-		  passport.authenticate('twitter', { failureRedirect: config.BASEURL + '/login' }),
-		  function(req, res) {
-		    // Successful authentication, redirect home.
-		    res.redirect(config.BASEURL);
-		  });
 
 app.get('/auth/facebook/callback', 
 		  passport.authenticate('facebook', { failureRedirect: config.BASEURL + '/login' }),

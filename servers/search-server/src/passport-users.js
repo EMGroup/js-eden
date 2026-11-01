@@ -1,7 +1,6 @@
 import config from './config.js';
 
 import passgoogle from 'passport-google-oauth2';
-import TwitterStrategy from 'passport-twitter';
 import FacebookStrategy from 'passport-facebook';
 import passlocal from 'passport-local';
 
@@ -96,20 +95,6 @@ export function setupPassport(passport,database){
         ));
     }
 
-    if (config.TWITTER_CONSUMER_KEY) {
-        passport.use(new TwitterStrategy({
-            consumerKey: config.TWITTER_CONSUMER_KEY,
-            consumerSecret: config.TWITTER_CONSUMER_SECRET,
-            callbackURL: config.BASEURL + "/auth/twitter/callback"
-        },
-        function(token, tokenSecret, profile, done) {
-            process.nextTick(function () {
-    //			  console.log(profile);
-                return done(null,profile);
-                });
-        }
-        ));
-    }
 
     if (config.FACEBOOK_CLIENTID) {
         passport.use(new FacebookStrategy({

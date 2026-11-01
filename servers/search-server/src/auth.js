@@ -9,8 +9,6 @@ export default function(app) {
 	//   will redirect the user back to this application at /auth/google/callback
 	app.get('/auth/google', passport.authenticate('google', { scope: ['https://www.googleapis.com/auth/userinfo.email'] }));
 
-	app.get('/auth/twitter', passport.authenticate('twitter'));
-
 	app.get('/auth/facebook', passport.authenticate('facebook'));
 
 
@@ -39,12 +37,6 @@ export default function(app) {
 	app.get(
 		'/auth/google/callback', 
 		passport.authenticate('google', { failureRedirect: config.BASEURL + '/login' }),
-		(req, res) => res.redirect(config.BASEURL)
-	);
-
-	app.get(
-		'/auth/twitter/callback', 
-		passport.authenticate('twitter', { failureRedirect: config.BASEURL + '/login' }),
 		(req, res) => res.redirect(config.BASEURL)
 	);
 
