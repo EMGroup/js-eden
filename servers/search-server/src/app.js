@@ -43,11 +43,15 @@ class NodeSqliteBridge {
         return this;
     }
 
-    run(sql, params, callback) {
+	run(sql, params, callback) {
         if (typeof params === 'function') { callback = params; params = []; }
         try {
             const stmt = this.db.prepare(sql);
-            const res = stmt.run(Array.isArray(params) ? params : Object.values(params));
+            
+            const res = Array.isArray(params) 
+                ? stmt.run(...params) 
+                : stmt.run(params || {});
+
             if (callback) {
                 process.nextTick(() => callback.call({ changes: res.changes, lastID: res.lastInsertRowid }, null));
             }
@@ -56,22 +60,28 @@ class NodeSqliteBridge {
         }
     }
 
-    all(sql, params, callback) {
+	all(sql, params, callback) {
         if (typeof params === 'function') { callback = params; params = []; }
         try {
             const stmt = this.db.prepare(sql);
-            const rows = stmt.all(Array.isArray(params) ? params : Object.values(params));
+            const rows = Array.isArray(params) 
+                ? stmt.all(...params) 
+                : stmt.all(params || {});
+
             if (callback) process.nextTick(() => callback(null, rows));
         } catch (err) {
             if (callback) process.nextTick(() => callback(err));
         }
     }
 
-    get(sql, params, callback) {
+	get(sql, params, callback) {
         if (typeof params === 'function') { callback = params; params = []; }
         try {
             const stmt = this.db.prepare(sql);
-            const row = stmt.get(Array.isArray(params) ? params : Object.values(params));
+            const row = Array.isArray(params) 
+                ? stmt.get(...params) 
+                : stmt.get(params || {});
+
             if (callback) process.nextTick(() => callback(null, row));
         } catch (err) {
             if (callback) process.nextTick(() => callback(err));
